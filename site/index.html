@@ -104,7 +104,7 @@
                 </div>
                 <p class="kit-hero-meta"><span class="kit-badge" data-i18n="hero.note">macOS / Windows / Linux · AGPL-3.0</span></p>
 
-                <figure class="hero-shot">
+                <figure class="hero-shot kit-showcase">
                     <img src="assets/app-feed-light.png" alt="HackDigest 主窗实况：热门信息流（编号清单、原文优先、译文随行）" width="1440" height="900">
                     <figcaption data-i18n="hero.shot">历史界面图，拍摄版本未确认；以当前安装版为准。</figcaption>
                 </figure>
@@ -113,13 +113,14 @@
 
         <!-- Visual Showcase: process illustration, intentionally not an app screenshot. -->
         <section class="kit-section kit-section--alt" id="visual-showcase" aria-label="Product workflow concept">
-            <div class="kit-container vs-wrap">
+            <div class="kit-container kit-story product-story">
                 <div class="vs-intro">
-                    <span class="vs-label" data-i18n="vs.kicker">产品如何工作</span>
+                    <span class="kit-kicker" data-i18n="vs.kicker">产品如何工作</span>
                     <h2 class="kit-h2" data-i18n="vs.title">从一条新闻，读到它背后的讨论。</h2>
                     <p class="kit-lead" data-i18n="vs.lead">按需翻译标题、文章和评论。AI 请求将所选文本发送给你配置的服务商，生成内容可能有误，请对照原文。</p>
                 </div>
-                <div class="vs-frame">
+                <figure class="kit-showcase">
+                    <div class="kit-showcase-media">
                     <div class="vs-art vs-task-art">
                         <div class="vs-mini-board">
                             <div class="vs-mini-title">SOURCE / INPUT</div>
@@ -139,8 +140,9 @@
                         <div class="vs-step"><span class="vs-glyph" aria-hidden="true">⇄</span><b data-i18n="vs.s2t">按需理解</b><small data-i18n="vs.s2b">使用自己配置的模型</small></div>
                         <div class="vs-step"><span class="vs-glyph" aria-hidden="true">☷</span><b data-i18n="vs.s3t">提炼观点</b><small data-i18n="vs.s3b">查看文章与讨论摘要</small></div>
                     </div>
-                    <p class="vs-caption" data-i18n="vs.caption">概念工作流程图，非当前产品截图；以实际发布版本和用户手册为准。</p>
-                </div>
+                    </div>
+                    <figcaption data-i18n="vs.caption">概念工作流程图，非当前产品截图；以实际发布版本和用户手册为准。</figcaption>
+                </figure>
             </div>
         </section>
 
@@ -297,7 +299,7 @@
             </div>
             <div class="kit-footer-bottom">
                 <span>© 2026 TuringLambda AI · <span data-i18n="footer.data-a">数据来自 </span><a href="https://github.com/HackerNews/API" target="_blank" rel="noopener" data-i18n="footer.data-link">Hacker News 官方 API</a></span>
-                <span class="kit-mono">site-kit v1.0.2</span>
+                <span class="kit-mono">site-kit v1.1.0</span>
             </div>
         </div>
     </footer>
