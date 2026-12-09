@@ -36,28 +36,37 @@
 (test-case "install mode is one of the documented kinds"
   (check-pred (lambda (m) (member m '(in-place manual page))) (install-mode)))
 
+;; Use host-native absolute paths even for the synthetic macOS bundle layout.
+;; Windows treats slash-prefixed strings differently from Unix paths.
+(define fixture-root (simplify-path (find-system-path 'temp-dir)))
+
 (test-case "bundle detection from an executable path"
-  (define (bundle s) (and (bundle-from-exe-path (string->path s)) (path->string (bundle-from-exe-path (string->path s)))))
-  ;; packaged mac layouts — the ABSOLUTE bundle path, not a bare element
-  (check-equal? (bundle "/Applications/HackDigest.app/Contents/MacOS/HackDigest")
-                "/Applications/HackDigest.app")
-  (check-equal? (bundle "/tmp/hd-e2e/instance/HackDigest.app/Contents/MacOS/HackDigest")
-                "/tmp/hd-e2e/instance/HackDigest.app")
-  ;; dev and non-mac layouts must not be mistaken for a bundle
-  (check-false (bundle "/opt/homebrew/bin/racket"))
-  (check-false (bundle "/Applications/HackDigest.app/Contents/MacOS/bin/HackDigest"))
-  (check-false (bundle "/Applications/HackDigest.app/Contents/HackDigest")))
+  (define applications (build-path fixture-root "Applications"))
+  (define instance (build-path fixture-root "hd-e2e" "instance"))
+  (define app (build-path applications "HackDigest.app"))
+  (define installed (build-path instance "HackDigest.app"))
+  ;; Packaged mac layouts return the complete bundle, not a bare element.
+  (check-equal? (bundle-from-exe-path (build-path app "Contents" "MacOS" "HackDigest"))
+                app)
+  (check-equal? (bundle-from-exe-path (build-path installed "Contents" "MacOS" "HackDigest"))
+                installed)
+  ;; Dev and non-mac layouts must not be mistaken for a bundle.
+  (check-false (bundle-from-exe-path (build-path fixture-root "opt" "bin" "racket")))
+  (check-false (bundle-from-exe-path (build-path app "Contents" "MacOS" "bin" "HackDigest")))
+  (check-false (bundle-from-exe-path (build-path app "Contents" "HackDigest"))))
 
 (test-case "self-path resolution survives a launcher chdir"
-  (define (resolve raw orig) (path->string (resolve-self-path (string->path raw) (string->path orig))))
-  ;; absolute invocation is untouched
-  (check-equal? (resolve "/tmp/hd-e2e/instance/HackDigest.app/Contents/MacOS/HackDigest" "/")
-                "/tmp/hd-e2e/instance/HackDigest.app/Contents/MacOS/HackDigest")
-  ;; relative argv[0] resolves against the launch-time directory, not cwd
-  (check-equal? (resolve "./instance/HackDigest.app/Contents/MacOS/HackDigest" "/tmp/hd-e2e")
-                "/tmp/hd-e2e/instance/HackDigest.app/Contents/MacOS/HackDigest")
-  (check-equal? (resolve "HackDigest.exe" "/opt/apps/hackdigest")
-                "/opt/apps/hackdigest/HackDigest.exe"))
+  (define launch-dir (build-path fixture-root "hd-e2e"))
+  (define installed (build-path launch-dir "instance" "HackDigest.app" "Contents" "MacOS" "HackDigest"))
+  (define app-dir (build-path fixture-root "opt" "apps" "hackdigest"))
+  ;; Absolute invocation is untouched.
+  (check-equal? (resolve-self-path installed fixture-root) installed)
+  ;; Relative argv[0] resolves against the launch-time directory, not cwd.
+  (check-equal? (resolve-self-path (build-path "." "instance" "HackDigest.app" "Contents" "MacOS" "HackDigest")
+                                   launch-dir)
+                installed)
+  (check-equal? (resolve-self-path (string->path "HackDigest.exe") app-dir)
+                (build-path app-dir "HackDigest.exe")))
 
 ;; ---- fixture keypair ----
 
